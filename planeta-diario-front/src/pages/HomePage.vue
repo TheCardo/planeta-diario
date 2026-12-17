@@ -36,6 +36,7 @@
             </button>
           </li>
         </ul>
+        <input v-model="termoBusca" @keyup.enter="buscarNoticias(termoBusca.trim())" type="search" placeholder="Buscar notícias..." class="bg-transparent border-b border-[#1C1C1E] py-1 px-1 text-xs focus:outline-none focus:border-[#CBA052] normal-case font-sans">
         <div class="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest pl-4 md:border-l border-[#1C1C1E]/30">
           <label for="countryFilter" class="text-black/60">País:</label>
           <select id="countryFilter" v-model="paisAtivo" class="bg-transparent border-none outline-none cursor-pointer hover:text-[#0A3161] transition-colors font-bold uppercase tracking-widest">
@@ -49,7 +50,12 @@
       </nav>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div v-if="buscaVazia" class="max-w-7xl mx-auto px-4 py-16 text-center">
+      <p class="font-serif text-2xl font-bold">Nenhuma notícia encontrada</p>
+      <p class="text-sm text-black/60 mt-2">Tente outro termo de busca.</p>
+    </div>
+
+    <main v-show="!buscaVazia" class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8">
       
       <section class="lg:col-span-8 border-r-0 lg:border-r border-[#1C1C1E]/20 lg:pr-8">
         <div class="mb-2 border-b border-black/10 pb-1">
@@ -168,12 +174,18 @@ const ultimasAtualizacoes = ref([]);
 // NOVO: Array para guardar os dossiês
 const dossiesRecentes = ref([]);
 
-const buscarNoticias = async () => {
+const termoBusca = ref('');
+const buscaVazia = ref(false);
+
+const buscarNoticias = async (termo = '') => {
   isLoading.value = true;
   try {
     const categoriaParaBackend = categoriaMap[categoriaAtiva.value];
-    const response = await api.get(`/api/news/top/${categoriaParaBackend}`);
+    const response = termo
+      ? await api.get(`/api/news/busca/${encodeURIComponent(termo)}`)
+      : await api.get(`/api/news/top/${categoriaParaBackend}`);
     const artigosBack = response.data.articles || [];
+    buscaVazia.value = !!termo && artigosBack.length === 0;
 
     if (artigosBack.length > 0) {
       topHeadline.value = {
@@ -249,6 +261,7 @@ onMounted(() => {
 });
 
 watch(categoriaAtiva, () => {
+  termoBusca.value = '';
   buscarNoticias();
 });
 
