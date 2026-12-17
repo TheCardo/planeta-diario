@@ -7,6 +7,7 @@ import com.ricardo.PlanetaDiario.dto.LoginResponse;
 import com.ricardo.PlanetaDiario.entities.Usuario;
 import com.ricardo.PlanetaDiario.entities.enums.TipoUsuario;
 import com.ricardo.PlanetaDiario.repository.UsuarioRepository;
+import com.ricardo.PlanetaDiario.exception.UsuarioDuplicadoException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,10 +31,10 @@ public class AuthServiceImpl implements AuthService {
     public CadastroResponse registrar(CadastroRequest request) {
 
         if (usuarioRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Email já está em uso");
+            throw new UsuarioDuplicadoException("E-mail já em uso");
         }
         if (usuarioRepository.existsByUsername(request.username())) {
-            throw new IllegalArgumentException("Username já está em uso");
+            throw new UsuarioDuplicadoException("Username já em uso");
         }
 
         var usuario = new Usuario();
@@ -60,8 +61,8 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponse login(LoginRequest request) {
 
-        var usuario = usuarioRepository.findByUsername(request.username())
-                .orElseThrow(() -> new BadCredentialsException("Usuário ou senha inválidos"));
+        var usuario = usuarioRepository.findByUsername(request.identificador())
+                .or(() -> usuarioRepository.findByEmail(request.identificador())).orElseThrow(() -> new BadCredentialsException("Usuário ou senha inválidos"));
 
         boolean senhaCorreta = passwordEncoder.matches(request.password(), usuario.getSenha());
         if (!senhaCorreta) {

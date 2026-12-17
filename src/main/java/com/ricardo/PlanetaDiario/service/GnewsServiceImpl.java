@@ -15,6 +15,7 @@ public class GnewsServiceImpl implements NoticiaService {
     }
 
     @Override
+    @Cacheable(value = "topHeadlines", key = "'busca:' + #termo")
     public NoticiaResponse buscarNoticiasPorTermo(String termo) {
         return gnewsClient.getNoticiasPorTermoDeCategoria(termo);
     }

@@ -3,6 +3,7 @@ package com.ricardo.PlanetaDiario.controller;
 import com.ricardo.PlanetaDiario.dto.PublicacaoRequest;
 import com.ricardo.PlanetaDiario.dto.PublicacaoResponse;
 import com.ricardo.PlanetaDiario.service.PublicacaoService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,7 @@ public class PublicacaoController {
     private final PublicacaoService publicacaoService;
 
     @PostMapping
-    public ResponseEntity<Void> criar(@RequestBody PublicacaoRequest request, JwtAuthenticationToken token) {
+    public ResponseEntity<Void> criar(@RequestBody @Valid PublicacaoRequest request, JwtAuthenticationToken token) {
         UUID autorId = UUID.fromString(token.getName());
         publicacaoService.criarPublicacao(request, autorId);
         return ResponseEntity.status(HttpStatus.CREATED).build();
