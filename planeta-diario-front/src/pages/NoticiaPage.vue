@@ -215,10 +215,14 @@ const enviarComentario = async (pubId) => {
 };
 
 const publicarDossie = async () => {
+  if (!form.value.titulo.trim() || !form.value.conteudo.trim()) {
+    showToast("Título e conteúdo não podem ficar em branco.", "error");
+    return;
+  }
   isPublishing.value = true;
   try {
     await api.post('/api/publicacoes', {
-      titulo: form.value.titulo,
+      titulo: form.value.titulo.trim(),
       conteudo: form.value.conteudo,
       noticiaUrlRef: noticia.value.id 
     });
