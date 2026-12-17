@@ -105,6 +105,11 @@
                 </button>
               </div>
 
+              <div>
+                <label class="block text-[10px] font-black uppercase tracking-widest mb-1">Confirmação de Senha</label>
+                <input v-model="registerForm.confirmacaoSenha" type="password" class="w-full bg-transparent border-b border-[#1C1C1E] py-1 focus:outline-none focus:border-[#CBA052] font-sans text-sm" required>
+              </div>
+
               <div v-if="registerForm.tipo === 'CRIADOR_DE_CONTEUDO'" class="transition-all duration-300">
                 <label class="block text-[10px] font-black uppercase tracking-widest mb-1 text-[#0A3161]">Sua Especialidade / Profissão</label>
                 <input v-model="registerForm.profissao" type="text" placeholder="Ex: Jornalista, Nutricionista..." class="w-full bg-transparent border-b border-[#0A3161] py-1 focus:outline-none focus:border-[#CBA052] font-sans text-sm italic" required>
@@ -154,7 +159,7 @@ const registerForm = reactive({
   nome: '', 
   username: '', 
   email: '', 
-  senha: '', 
+  senha: '', confirmacaoSenha: '', 
   tipo: 'COMUM', 
   profissao: '' 
 });
@@ -199,20 +204,32 @@ const handleRegister = async () => {
       registerForm.profissao = null;
     }
     
-    await api.post('/auth/register', registerForm);
+    if (registerForm.senha !== registerForm.confirmacaoSenha) {
+      showToast("As senhas nÃ£o conferem.", "error");
+      return;
+    }
+
+    const { confirmacaoSenha, ...payload } = registerForm;
+    await api.post('/auth/register', payload);
     
-    showToast("Credencial criada com sucesso! Faça o login para acessar os arquivos.", "success");
+    showToast("Conta criada com sucesso! Faça o login para acessar os arquivos.", "success");
     
     registerForm.nome = '';
     registerForm.username = '';
     registerForm.email = '';
     registerForm.senha = '';
+    registerForm.confirmacaoSenha = '';
     registerForm.profissao = '';
-    isRegister.value = false; 
+    isRegister.value = false;
+    router.push('/login');
     
   } catch (error) {
     console.error("Erro no registro:", error);
-    showToast("Erro ao solicitar registro. Verifique se preencheu tudo corretamente.", "error");
+    if (error.response && error.response.status === 409) {
+      showToast("E-mail já em uso", "error");
+    } else {
+      showToast("Erro ao solicitar registro. Verifique se preencheu tudo corretamente.", "error");
+    }
   }
 };
 </script>

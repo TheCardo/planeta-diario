@@ -16,7 +16,8 @@ const router = createRouter({
     {
       path: '/perfil',
       name: 'profile',
-      component: () => import('@/pages/ProfilePage.vue')
+      component: () => import('@/pages/ProfilePage.vue'),
+      meta: { requiresAuth: true }
     },
     {
       path: '/noticia',
@@ -24,11 +25,25 @@ const router = createRouter({
       component: () => import('@/pages/NoticiaPage.vue')
     },
     {
+      path: '/dossies/novo',
+      name: 'dossie-novo',
+      component: () => import('@/pages/NoticiaPage.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
       path: '/autor/:username',
       name: 'autor',
       component: () => import('@/pages/AutorPage.vue')
     },
   ]
+})
+
+router.beforeEach((to) => {
+  const token = localStorage.getItem('token')
+  const temSessao = token && token !== 'undefined' && token !== 'null'
+  if (to.meta.requiresAuth && !temSessao) {
+    return { path: '/login' }
+  }
 })
 
 export default router

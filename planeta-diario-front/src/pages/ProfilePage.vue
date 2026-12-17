@@ -147,7 +147,7 @@ const showToast = (msg, type = 'success') => {
 
 const logout = () => {
   localStorage.removeItem('token'); 
-  router.push('/'); 
+  router.push('/login'); 
   setTimeout(() => window.location.reload(), 100); 
 };
 
